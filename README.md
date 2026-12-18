@@ -129,7 +129,7 @@ python -m pytest
 Python 3.13 is the conservative environment choice for the Hindsight and Groq SDKs.
 
 Architecture and Documentation
-
+![NEXOVA Architecture](docs/architecture.png)
 - "Architecture" (docs/architecture.md)
 - "Design System" (docs/design-system.md)
 - "Content Studio" (docs/content-studio.md)
