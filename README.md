@@ -1,66 +1,143 @@
-# NEXOVA — Intelligence That Evolves
+NEXOVA — Intelligence That Evolves
 
-NEXOVA is an AI-powered marketing intelligence platform. This repository contains the Step 1 project foundation: an independently runnable Next.js frontend and FastAPI backend, a dark design system, route placeholders, PostgreSQL configuration, migration scaffolding, and health checks. Product behavior and external integrations are intentionally not simulated.
+NEXOVA is an AI-powered marketing intelligence platform designed to create more context-aware and consistent marketing content through persistent brand memory.
 
-## Requirements
+Its Content Studio combines Groq-powered content generation with Hindsight-powered memory, allowing brand information, preferences, and feedback to inform future generations.
+
+Key Features
+
+- AI Content Generation: Generate marketing content using Groq.
+- Persistent Brand Memory: Store and recall brand profiles and relevant context using Hindsight.
+- Feedback-Based Refinement: Retain user feedback and corrections to guide future generations.
+- Context-Aware Generation: Use relevant brand information and remembered restrictions when generating content.
+- Modern Interface: A dark-themed Next.js frontend with a shared design system.
+
+Technology Stack
+
+- Frontend: Next.js, React, TypeScript
+- Backend: Python, FastAPI
+- AI Generation: Groq
+- Memory: Hindsight
+- Database Configuration: PostgreSQL
+- API Documentation: FastAPI / OpenAPI
+
+Requirements
 
 - Node.js 20.9 or newer and npm
 - Python 3.11 or newer
 - PostgreSQL 15 or newer for database-backed development
 
-The frontend can run without PostgreSQL or the backend. The backend health endpoint can run without PostgreSQL; database operations and migrations require a reachable database.
+The frontend can run independently. The backend health endpoints can run without PostgreSQL. Database operations and migrations require a reachable database.
 
-## Configure
+Configuration
 
-Copy `.env.example` to `.env` and adjust values for your local setup. Keep `.env` private; it is ignored by Git. The frontend reads only `NEXT_PUBLIC_API_BASE_URL`. Backend settings read database credentials and other configuration server-side. Never put secrets in `NEXT_PUBLIC_*` variables.
+Copy ".env.example" to ".env" and configure the required values.
 
-From the repository root, PowerShell: `Copy-Item .env.example .env`. macOS/Linux: `cp .env.example .env`.
+PowerShell:
 
-For Content Studio, set `HINDSIGHT_BASE_URL`, `HINDSIGHT_API_KEY`, `HINDSIGHT_BANK_ID`, `GROQ_API_KEY`, and `GROQ_MODEL` in the root `.env`. Use the API URL and bank ID from your Hindsight account and a model enabled for your Groq account. Keep API keys private. Configuration status only reports whether values are present; it does not claim service connectivity or successful memory retention. See [docs/content-studio.md](docs/content-studio.md).
+Copy-Item .env.example .env
 
-## Run the frontend
+macOS/Linux:
 
-```bash
+cp .env.example .env
+
+For Content Studio, configure these variables in the root ".env":
+
+- "HINDSIGHT_BASE_URL"
+- "HINDSIGHT_API_KEY"
+- "HINDSIGHT_BANK_ID"
+- "GROQ_API_KEY"
+- "GROQ_MODEL"
+
+Use the API URL and bank ID from your Hindsight account and a model enabled for your Groq account.
+
+Keep API keys private. Never put secrets in "NEXT_PUBLIC_*" variables.
+
+Configuration status indicates whether required values are present; it does not independently establish provider connectivity or successful memory retention.
+
+See "docs/content-studio.md" (docs/content-studio.md) for additional details.
+
+Run the Frontend
+
 cd frontend
 npm install
 npm run dev
-```
 
-After dependencies are installed, use `npm run build` for a production build and `npx tsc --noEmit` for a standalone TypeScript check.
+Open:
 
-Open http://localhost:3000. The ten module routes are available from the shared navigation.
+http://localhost:3000
 
-## Run the backend
+For a production build:
 
-```bash
+npm run build
+
+Run the Backend
+
 cd backend
 python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+
+Activate the environment:
+
+Windows PowerShell:
+
+.\.venv\Scripts\Activate.ps1
+
+macOS/Linux:
+
+source .venv/bin/activate
+
+Install dependencies and start the server:
+
 python -m pip install -e ".[dev]"
 uvicorn app.main:app --reload --port 8000
-```
 
-Backend health: http://localhost:8000/health. API health: http://localhost:8000/api/v1/health. Interactive API docs: http://localhost:8000/docs.
+Backend health:
 
-## Database migrations
+http://localhost:8000/health
 
-Set `DATABASE_URL` in `.env`, ensure PostgreSQL is running, then from `backend/` with the virtual environment active:
+API health:
 
-```bash
+http://localhost:8000/api/v1/health
+
+Interactive API documentation:
+
+http://localhost:8000/docs
+
+Database Migrations
+
+Set "DATABASE_URL" in ".env", ensure PostgreSQL is running, and execute from the backend directory:
+
 alembic upgrade head
-```
 
-The initial migration establishes Alembic’s version tracking and is the baseline for future schema migrations. Create later revisions with `alembic revision --autogenerate -m "describe change"` and review generated SQL before applying it.
+The initial migration establishes Alembic's version tracking and serves as the baseline for future schema migrations.
 
-## Checks
+Testing and Quality Checks
 
-Frontend: `cd frontend && npm test` (Vitest), `npm run lint`, `npm run build`, and `npx tsc --noEmit`.
+Frontend:
 
-Backend: `cd backend && python -m pytest`.
+cd frontend
+npm test
+npm run lint
+npm run build
+npx tsc --noEmit
 
-The backend dependencies include the official `hindsight-client` and `groq` SDKs. Python 3.13 is the conservative environment choice for these SDKs. Do not delete an existing virtual environment to change Python versions; create a separate environment if needed. From the repository root in PowerShell: `py -3.13 -m venv backend\.venv-py313`, then activate it and run `python -m pip install -e "backend[dev]"`.
+Backend:
 
-## Architecture
+cd backend
+python -m pytest
 
-See [docs/architecture.md](docs/architecture.md) and [docs/design-system.md](docs/design-system.md). Agent contracts live in `backend/app/agents/`; the shared provider-neutral memory contract lives in `backend/app/memory/`. Hindsight, Groq, and social-platform integrations are not connected in this foundation.
+Python 3.13 is the conservative environment choice for the Hindsight and Groq SDKs.
+
+Architecture and Documentation
+
+- "Architecture" (docs/architecture.md)
+- "Design System" (docs/design-system.md)
+- "Content Studio" (docs/content-studio.md)
+
+The backend keeps agent logic and memory contracts organized separately to support maintainability and future integrations.
+
+Project Vision
+
+NEXOVA aims to make AI-generated marketing more consistent and context-aware by giving AI systems access to relevant brand knowledge and user feedback over time.
+
+NEXOVA — Intelligence That Evolves.
