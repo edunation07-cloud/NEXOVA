@@ -68,7 +68,8 @@ class HindsightMemoryService:
             return getattr(result, "operation_id", None)
         except MemoryServiceError:
             raise
-        except Exception:  # noqa: BLE001 - SDK exceptions may contain request details or credentials
+        except Exception as exc:  # noqa: BLE001 - SDK exceptions may contain request details or credentials
+            logger.warning("Hindsight retain failed (%s)", type(exc).__name__)
             raise MemoryServiceError("Hindsight retain request failed") from None
         finally:
             await _close_client(client)

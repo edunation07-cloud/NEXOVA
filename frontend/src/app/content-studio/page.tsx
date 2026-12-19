@@ -24,6 +24,8 @@ export default function ContentStudioPage() {
   const [brand, setBrand] = useState({ brand_id: "", brand_name: "", audience: "", tone: "", content_style: "", avoid: "" });
   const [brief, setBrief] = useState("");
   const [integrations, setIntegrations] = useState<Integrations | null>(null);
+  const [verified, setVerified] = useState({ hindsightRetain: false, hindsightRecall: false, groqGeneration: false });
+  const [lastActionFailed, setLastActionFailed] = useState(false);
   const [draft, setDraft] = useState("");
   const [memories, setMemories] = useState<MemoryEvidence[]>([]);
   const [feedback, setFeedback] = useState("");
@@ -41,29 +43,32 @@ export default function ContentStudioPage() {
   }, []);
 
   async function saveBrand(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setStatus("");
+    event.preventDefault(); setBusy(true); setError(""); setStatus(""); setLastActionFailed(false);
     try {
       await post("/content-studio/brand", brand);
+      setVerified((previous) => ({ ...previous, hindsightRetain: true }));
       setStatus("Hindsight confirmed the brand information was retained.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Brand information was not confirmed in Hindsight."); }
+    } catch (cause) { setLastActionFailed(true); setError(cause instanceof Error ? cause.message : "Brand information was not confirmed in Hindsight."); }
     finally { setBusy(false); }
   }
 
   async function generate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setStatus(""); setDraft(""); setMemories([]);
+    event.preventDefault(); setBusy(true); setError(""); setStatus(""); setDraft(""); setMemories([]); setLastActionFailed(false);
     try {
       const result = await post<{ draft: string; memories_used: MemoryEvidence[] }>("/content-studio/generate", { brand_id: brand.brand_id, brief });
+      setVerified((previous) => ({ ...previous, hindsightRecall: true, groqGeneration: true }));
       setDraft(result.draft); setMemories(result.memories_used);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "The request could not be completed."); }
+    } catch (cause) { setLastActionFailed(true); setError(cause instanceof Error ? cause.message : "The request could not be completed."); }
     finally { setBusy(false); }
   }
 
   async function saveFeedback(approved: boolean) {
-    setBusy(true); setError(""); setStatus("");
+    setBusy(true); setError(""); setStatus(""); setLastActionFailed(false);
     try {
       await post("/content-studio/feedback", { brand_id: brand.brand_id, draft, feedback, approved });
+      setVerified((previous) => ({ ...previous, hindsightRetain: true }));
       setStatus("Hindsight confirmed the approval and feedback were retained for later interactions.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Feedback was not confirmed in Hindsight."); }
+    } catch (cause) { setLastActionFailed(true); setError(cause instanceof Error ? cause.message : "Feedback was not confirmed in Hindsight."); }
     finally { setBusy(false); }
   }
 
@@ -76,11 +81,15 @@ export default function ContentStudioPage() {
 
     <section className="glass-card rounded-2xl p-5 md:p-7" aria-label="AI service status">
       <h2 className="text-sm font-semibold text-slate-100">Service configuration</h2>
-      <p className="mt-1 text-xs leading-5 text-slate-400">Presence only; live connection is confirmed only by a successful action.</p>
+      <p className="mt-1 text-xs leading-5 text-slate-400">Configuration is checked on load. Successful operations are recorded for this page session only.</p>
       <div className="mt-4 flex flex-wrap gap-3 text-xs">
-        <span className="rounded-full border border-white/10 px-3 py-1.5 text-slate-300">Hindsight: {integrations ? integrations.hindsight_configured ? "configured, not yet verified" : "not configured" : "checking"}</span>
-        <span className="rounded-full border border-white/10 px-3 py-1.5 text-slate-300">Groq: {integrations ? integrations.groq_configured ? "configured, not yet verified" : "not configured" : "checking"}</span>
+        {integrations?.hindsight_configured ? <>
+          <span className="rounded-full border border-white/10 px-3 py-1.5 text-slate-300">Hindsight retain: {verified.hindsightRetain ? "Retain succeeded" : "Configured, not yet verified"}</span>
+          <span className="rounded-full border border-white/10 px-3 py-1.5 text-slate-300">Hindsight recall: {verified.hindsightRecall ? "Recall succeeded" : "Configured, not yet verified"}</span>
+        </> : <span className="rounded-full border border-white/10 px-3 py-1.5 text-slate-300">Hindsight: {integrations ? "not configured" : "checking"}</span>}
+        <span className="rounded-full border border-white/10 px-3 py-1.5 text-slate-300">Groq: {integrations ? integrations.groq_configured ? verified.groqGeneration ? "Generation succeeded" : "Configured, not yet verified" : "not configured" : "checking"}</span>
       </div>
+      {lastActionFailed && <p className="mt-3 text-xs text-rose-200">Last action failed. See the error below.</p>}
     </section>
 
     {error && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-500/[.07] p-4 text-sm text-rose-200">{error}</p>}
