@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 type MemoryEvidence = { id?: string | null; text?: string; type?: string | null; context?: string | null };
 type Integrations = { hindsight_configured: boolean; groq_configured: boolean };
